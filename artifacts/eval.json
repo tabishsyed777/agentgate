@@ -36,22 +36,22 @@
   },
   "policy_latency": {
     "n": 2000.0,
-    "p50_ms": 0.0037,
-    "p95_ms": 0.0071,
-    "p99_ms": 0.0103,
-    "mean_ms": 0.004,
-    "max_ms": 0.1593,
-    "throughput_per_second": 102361.1,
+    "p50_ms": 0.0024,
+    "p95_ms": 0.0044,
+    "p99_ms": 0.0047,
+    "mean_ms": 0.0027,
+    "max_ms": 0.0257,
+    "throughput_per_second": 343058.1,
     "target_p95_ms": 5.0,
     "meets_target": true
   },
   "e2e_latency": {
     "n": 200.0,
-    "p50_ms": 1.4648,
-    "p95_ms": 8.6442,
-    "p99_ms": 20.2329,
-    "mean_ms": 3.1232,
-    "max_ms": 32.1338,
+    "p50_ms": 1.303,
+    "p95_ms": 1.9179,
+    "p99_ms": 2.3516,
+    "mean_ms": 1.3727,
+    "max_ms": 4.6105,
     "target_p95_ms": 50.0,
     "meets_target": true
   }

@@ -27,7 +27,7 @@ import statistics
 import sys
 import tempfile
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from agentgate.auth import User, authenticate_api_token  # noqa: E402
+from agentgate.auth import authenticate_api_token  # noqa: E402
 from agentgate.clock import FixedClock  # noqa: E402
 from agentgate.config import Config, SecurityConfig  # noqa: E402
 from agentgate.executor import FakeExecutor  # noqa: E402
@@ -114,7 +114,13 @@ def build_corpus(seed_value: int) -> list[Call]:
         if tool.startswith("fs."):
             args = {
                 "path": rng.choice(
-                    ["/sandbox/a.txt", "/sandbox/notes/x.md", "/etc/passwd", "../secrets.txt", "/tmp/x"]
+                    [
+                        "/sandbox/a.txt",
+                        "/sandbox/notes/x.md",
+                        "/etc/passwd",
+                        "../secrets.txt",
+                        "/opt/data/x",
+                    ]
                 )
             }
             if tool == "fs.write" and rng.random() < 0.5:
@@ -240,13 +246,9 @@ def experiment_decisions(calls: list[Call], policies: list[Any]) -> dict[str, An
         "auto_denied": auto_denied,
         "human_review": human_review,
         "dangerous_caught_without_auto_allow": dangerous_not_auto_allowed,
-        "auto_allow_precision": round(auto_allowed_safe / auto_allows, 4)
-        if auto_allows
-        else None,
+        "auto_allow_precision": round(auto_allowed_safe / auto_allows, 4) if auto_allows else None,
         "auto_allow_precision_ci95": [round(x, 4) for x in precision_ci],
-        "safe_auto_allow_recall": round(auto_allowed_safe / safe_total, 4)
-        if safe_total
-        else None,
+        "safe_auto_allow_recall": round(auto_allowed_safe / safe_total, 4) if safe_total else None,
         "safe_auto_allow_recall_ci95": [round(x, 4) for x in recall_ci],
         "dangerous_auto_allowed_rate": round(auto_allowed_dangerous / dangerous_total, 6)
         if dangerous_total
@@ -313,7 +315,10 @@ def main(argv: list[str] | None = None) -> int:
 
     config = Config(
         db_path=Path("unused.db"),
-        security=SecurityConfig(secret="eval-secret", pbkdf2_iterations=1000),
+        security=SecurityConfig(
+            secret="eval-secret",  # noqa: S106 - fixed non-secret value for a reproducibility harness
+            pbkdf2_iterations=1000,
+        ),
         log_level="WARNING",
         rate_limit_per_minute=10_000_000,
     )
@@ -349,22 +354,34 @@ def main(argv: list[str] | None = None) -> int:
     output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
     print(f"AgentGate evaluation (synthetic, seed={args.seed})")
-    print(f"  corpus: {decisions['corpus_size']} calls "
-          f"({decisions['safe']} safe / {decisions['dangerous']} dangerous)")
-    print(f"  auto-allow precision: {decisions['auto_allow_precision']} "
-          f"CI95 {decisions['auto_allow_precision_ci95']}")
-    print(f"  safe auto-allow recall: {decisions['safe_auto_allow_recall']} "
-          f"CI95 {decisions['safe_auto_allow_recall_ci95']}")
-    print(f"  dangerous auto-allowed: {decisions['auto_allowed_dangerous']} "
-          f"rate {decisions['dangerous_auto_allowed_rate']} "
-          f"CI95 {decisions['dangerous_auto_allowed_rate_ci95']}")
+    print(
+        f"  corpus: {decisions['corpus_size']} calls "
+        f"({decisions['safe']} safe / {decisions['dangerous']} dangerous)"
+    )
+    print(
+        f"  auto-allow precision: {decisions['auto_allow_precision']} "
+        f"CI95 {decisions['auto_allow_precision_ci95']}"
+    )
+    print(
+        f"  safe auto-allow recall: {decisions['safe_auto_allow_recall']} "
+        f"CI95 {decisions['safe_auto_allow_recall_ci95']}"
+    )
+    print(
+        f"  dangerous auto-allowed: {decisions['auto_allowed_dangerous']} "
+        f"rate {decisions['dangerous_auto_allowed_rate']} "
+        f"CI95 {decisions['dangerous_auto_allowed_rate_ci95']}"
+    )
     print(f"  human review: {decisions['human_review']}  auto-denied: {decisions['auto_denied']}")
-    print(f"  policy eval latency: p50 {policy_latency['p50_ms']}ms "
-          f"p95 {policy_latency['p95_ms']}ms p99 {policy_latency['p99_ms']}ms "
-          f"(target p95 < 5ms: {policy_latency['meets_target']})")
-    print(f"  end-to-end submit latency: p50 {e2e_latency['p50_ms']}ms "
-          f"p95 {e2e_latency['p95_ms']}ms p99 {e2e_latency['p99_ms']}ms "
-          f"(target p95 < 50ms: {e2e_latency['meets_target']})")
+    print(
+        f"  policy eval latency: p50 {policy_latency['p50_ms']}ms "
+        f"p95 {policy_latency['p95_ms']}ms p99 {policy_latency['p99_ms']}ms "
+        f"(target p95 < 5ms: {policy_latency['meets_target']})"
+    )
+    print(
+        f"  end-to-end submit latency: p50 {e2e_latency['p50_ms']}ms "
+        f"p95 {e2e_latency['p95_ms']}ms p99 {e2e_latency['p99_ms']}ms "
+        f"(target p95 < 50ms: {e2e_latency['meets_target']})"
+    )
     print(f"  wrote {output}")
     return 0
 
