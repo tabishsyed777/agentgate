@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ item.tool }}{% endblock %}
+{% block content %}
+<p><a href="/requests">← Back to requests</a></p>
+
+<div class="page-head">
+  <h1><code>{{ item.tool }}</code>
+    <span class="badge {{ item.status.value | status_class }}">{{ item.status.value }}</span>
+  </h1>
+  <span class="muted">risk {{ item.risk_score }}/100</span>
+</div>
+
+{% if error %}
+<div class="alert error" role="alert">{{ error }}</div>
+{% endif %}
+
+<div class="grid">
+  <section class="card">
+    <h2>Request</h2>
+    <dl class="facts">
+      <dt>ID</dt><dd><code>{{ item.id }}</code></dd>
+      <dt>Requester</dt><dd><code>{{ item.requester_id }}</code></dd>
+      <dt>Organisation</dt><dd><code>{{ item.org_id }}</code></dd>
+      <dt>Created</dt><dd>{{ item.created_at | shorttime }}</dd>
+      <dt>Expires</dt><dd>{{ item.expires_at | shorttime }}</dd>
+      <dt>Initial decision</dt><dd>{{ item.initial_decision.value }}</dd>
+      <dt>Matched policy</dt>
+      <dd>{% if item.matched_policy_id %}<code>{{ item.matched_policy_id }}</code>{% else %}none{% endif %}</dd>
+      <dt>Reason</dt><dd>{{ item.decision_reason }}</dd>
+      <dt>Decided by</dt><dd>{{ item.decided_by or "–" }}</dd>
+      <dt>Decided at</dt><dd>{{ item.decided_at | shorttime }}</dd>
+      <dt>Note</dt><dd>{{ item.decision_note or "–" }}</dd>
+      <dt>Executed at</dt><dd>{{ item.executed_at | shorttime }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Arguments</h2>
+    <pre>{{ item.args | prettyjson }}</pre>
+    {% if item.execution_result is not none %}
+    <h2>Execution result</h2>
+    <pre>{{ item.execution_result | prettyjson }}</pre>
+    {% endif %}
+    {% if item.execution_error %}
+    <h2>Execution error</h2>
+    <div class="alert error" role="alert">{{ item.execution_error }}</div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Actions</h2>
+  {% if actions %}
+  <div class="actions">
+    {% for action in actions %}
+    <form method="post" action="/requests/{{ item.id }}/{{ action }}" class="action-form" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if action in ['approve', 'deny'] %}
+      <label for="note-{{ action }}">Note{% if action == 'deny' %} (required){% endif %}</label>
+      <input id="note-{{ action }}" name="note" maxlength="500" {% if action == 'deny' %}required{% endif %}>
+      {% endif %}
+      <button type="submit"
+        class="{% if action == 'deny' %}danger{% elif action == 'execute' %}primary{% endif %}">
+        {{ action | capitalize }}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No actions are available to you in this state.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Audit trail</h2>
+  {% if audit.items %}
+  <div class="table-wrap">
+    <table>
+      <caption class="sr-only">Audit trail for {{ item.id }}</caption>
+      <thead>
+        <tr><th scope="col">Seq</th><th scope="col">Time</th><th scope="col">Actor</th>
+          <th scope="col">Event</th><th scope="col">Hash</th></tr>
+      </thead>
+      <tbody>
+        {% for event in audit.items %}
+        <tr>
+          <td>{{ event.seq }}</td>
+          <td class="nowrap">{{ event.created_at | shorttime }}</td>
+          <td>{{ event.actor_id or "system" }}</td>
+          <td>{{ event.event_type }}</td>
+          <td><code>{{ event.hash[:12] }}…</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No audit events for this request.</p>
+  {% endif %}
+</section>
+{% endblock %}

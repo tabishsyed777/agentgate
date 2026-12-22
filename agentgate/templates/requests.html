@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Requests</h1>
+    <p class="muted">
+      {% if user.role == 'operator' %}Your tool-call requests.{% else %}Tool-call requests in your organisation.{% endif %}
+    </p>
+  </div>
+  <form method="get" action="/requests" class="inline" data-loading>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      {% for value in ['PENDING', 'APPROVED', 'DENIED', 'CANCELLED', 'EXPIRED', 'EXECUTED', 'EXECUTION_FAILED'] %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+  <button type="button" data-refresh>Refresh</button>
+</div>
+
+{% if error %}
+<div class="alert error" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if result.items %}
+<div class="table-wrap">
+  <table>
+    <caption class="sr-only">Requests</caption>
+    <thead>
+      <tr>
+        <th scope="col">Request</th>
+        <th scope="col">Tool</th>
+        <th scope="col">Status</th>
+        <th scope="col">Decision</th>
+        <th scope="col">Risk</th>
+        <th scope="col">Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in result.items %}
+      <tr>
+        <td><a href="/requests/{{ item.id }}"><code>{{ item.id }}</code></a></td>
+        <td><code>{{ item.tool }}</code></td>
+        <td><span class="badge {{ item.status.value | status_class }}">{{ item.status.value }}</span></td>
+        <td>{{ item.initial_decision.value }}</td>
+        <td>{{ item.risk_score }}</td>
+        <td class="nowrap">{{ item.created_at | shorttime }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<nav class="pager" aria-label="Pagination">
+  {% if has_prev %}
+  <a href="/requests?status={{ status_filter }}&page={{ page - 1 }}">← Previous</a>
+  {% endif %}
+  <span>Page {{ page }} · {{ result.total }} total</span>
+  {% if has_next %}
+  <a href="/requests?status={{ status_filter }}&page={{ page + 1 }}">Next →</a>
+  {% endif %}
+</nav>
+{% else %}
+<div class="empty">
+  <h2>No requests</h2>
+  <p>
+    {% if status_filter %}
+    Nothing matches the <code>{{ status_filter }}</code> filter.
+    {% elif user.role == 'operator' %}
+    You have not submitted any tool calls yet. Use the API with your bearer token to submit one.
+    {% else %}
+    No tool calls have been submitted in this organisation yet.
+    {% endif %}
+  </p>
+</div>
+{% endif %}
+{% endblock %}

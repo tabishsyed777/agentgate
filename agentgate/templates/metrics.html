@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Metrics{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Metrics</h1>
+    <p class="muted">Computed from stored requests. Median latency is in seconds.</p>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card metric"><span class="metric-label">Submitted</span><span class="metric-value">{{ metrics.submitted }}</span></div>
+  <div class="card metric"><span class="metric-label">Pending</span><span class="metric-value">{{ metrics.pending }}</span></div>
+  <div class="card metric"><span class="metric-label">Auto-allow share</span><span class="metric-value">{{ '%.1f%%' | format(metrics.auto_allow_share * 100) }}</span></div>
+  <div class="card metric"><span class="metric-label">Approval rate</span><span class="metric-value">{% if metrics.approval_rate is not none %}{{ '%.1f%%' | format(metrics.approval_rate * 100) }}{% else %}–{% endif %}</span></div>
+  <div class="card metric"><span class="metric-label">Median decision latency</span><span class="metric-value">{% if metrics.median_decision_latency_seconds is not none %}{{ metrics.median_decision_latency_seconds }}s{% else %}–{% endif %}</span></div>
+  <div class="card metric"><span class="metric-label">SLA breaches</span><span class="metric-value">{{ metrics.sla_breaches }}</span></div>
+  <div class="card metric"><span class="metric-label">Oldest pending</span><span class="metric-value">{% if metrics.oldest_pending_age_seconds is not none %}{{ metrics.oldest_pending_age_seconds }}s{% else %}–{% endif %}</span></div>
+</div>
+
+<section class="card">
+  <h2>By status</h2>
+  <div class="table-wrap">
+    <table>
+      <caption class="sr-only">Requests by status</caption>
+      <thead><tr><th scope="col">Status</th><th scope="col">Count</th></tr></thead>
+      <tbody>
+        {% for status, count in metrics.by_status.items() %}
+        <tr><td>{{ status }}</td><td>{{ count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if metrics.submitted == 0 %}
+<div class="empty">
+  <h2>No requests yet</h2>
+  <p>All metrics are zero until an operator submits a tool call.</p>
+</div>
+{% endif %}
+{% endblock %}

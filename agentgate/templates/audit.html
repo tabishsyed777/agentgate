@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Audit{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Audit log</h1>
+    <p class="muted">Append-only, SHA-256 hash-chained events for your organisation.</p>
+  </div>
+  <form method="get" action="/audit" data-loading>
+    <input type="hidden" name="verify" value="1">
+    <button type="submit">Verify chain</button>
+  </form>
+</div>
+
+{% if verification %}
+  {% if verification.valid %}
+  <div class="alert ok" role="status">Audit chain valid · {{ verification.events }} events verified.</div>
+  {% else %}
+  <div class="alert error" role="alert">
+    Audit chain BROKEN at sequence {{ verification.first_broken_seq }} · {{ verification.events }} events present.
+  </div>
+  {% endif %}
+{% endif %}
+
+{% if page.items %}
+<div class="table-wrap">
+  <table>
+    <caption class="sr-only">Audit events</caption>
+    <thead>
+      <tr><th scope="col">Seq</th><th scope="col">Time</th><th scope="col">Actor</th>
+        <th scope="col">Event</th><th scope="col">Subject</th><th scope="col">Hash</th></tr>
+    </thead>
+    <tbody>
+      {% for event in page.items %}
+      <tr>
+        <td>{{ event.seq }}</td>
+        <td class="nowrap">{{ event.created_at | shorttime }}</td>
+        <td>{{ event.actor_id or "system" }}</td>
+        <td>{{ event.event_type }}</td>
+        <td><code>{{ event.subject_id }}</code></td>
+        <td><code>{{ event.hash[:12] }}…</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">Showing {{ page.items | length }} of {{ page.total }} events.</p>
+{% else %}
+<div class="empty">
+  <h2>No audit events</h2>
+  <p>Nothing has happened yet in this organisation.</p>
+</div>
+{% endif %}
+{% endblock %}

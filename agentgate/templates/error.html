@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ status }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ status }}</h1>
+  <p>{{ message }}</p>
+  <p>
+    {% if user %}
+    <a href="/requests">Back to requests</a>
+    {% else %}
+    <a href="/login">Sign in</a>
+    {% endif %}
+  </p>
+</section>
+{% endblock %}

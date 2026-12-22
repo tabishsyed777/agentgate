@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Policies{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Policies</h1>
+    <p class="muted">First match wins: priority descending, then id. No match means deny.</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert error" role="alert">{{ error }}</div>
+{% endif %}
+
+<section class="card">
+  <h2>Create policy</h2>
+  <form method="post" action="/policies" class="stack" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" required maxlength="100" value="{{ form.name if form else '' }}">
+
+    <label for="priority">Priority (0–1000)</label>
+    <input id="priority" name="priority" type="number" min="0" max="1000" required
+           value="{{ form.priority if form else 100 }}">
+
+    <label for="effect">Effect</label>
+    <select id="effect" name="effect">
+      {% for option in ['ALLOW', 'DENY', 'REQUIRE_APPROVAL'] %}
+      <option value="{{ option }}" {% if form and form.effect == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="tool_pattern">Tool pattern (glob)</label>
+    <input id="tool_pattern" name="tool_pattern" required maxlength="200"
+           value="{{ form.tool_pattern if form else 'fs.*' }}">
+
+    <label for="description">Description</label>
+    <input id="description" name="description" maxlength="1000"
+           value="{{ form.description if form else '' }}">
+
+    <button type="submit">Create policy</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Existing policies</h2>
+  {% if policies %}
+  <div class="table-wrap">
+    <table>
+      <caption class="sr-only">Policies</caption>
+      <thead>
+        <tr><th scope="col">Priority</th><th scope="col">Name</th><th scope="col">Effect</th>
+          <th scope="col">Tool pattern</th><th scope="col">Enabled</th><th scope="col">Version</th></tr>
+      </thead>
+      <tbody>
+        {% for policy in policies %}
+        <tr>
+          <td>{{ policy.priority }}</td>
+          <td>{{ policy.name }}</td>
+          <td><span class="badge {{ 'ok' if policy.effect.value == 'ALLOW' else ('bad' if policy.effect.value == 'DENY' else 'warn') }}">{{ policy.effect.value }}</span></td>
+          <td><code>{{ policy.tool_pattern }}</code></td>
+          <td>{{ 'yes' if policy.enabled else 'no' }}</td>
+          <td>{{ policy.version }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <h3>No policies</h3>
+    <p>Every request is denied until a policy exists.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
