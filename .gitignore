@@ -11,3 +11,16 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 artifacts/*.tmp
+
+# Local development and generated state
+.env
+.env.*
+.DS_Store
+*.egg-info/
+build/
+dist/
+*.sqlite*
+*.db*
+*.log
+*.pem
+*.key
