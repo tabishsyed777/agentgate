@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from agentgate.api import create_app
 from agentgate.models import (
     AuditPage,
@@ -38,6 +41,16 @@ def test_openapi_is_deterministic(env: Env) -> None:
     first = create_app(env.config, clock=env.clock).openapi()
     second = create_app(env.config, clock=env.clock).openapi()
     assert first == second
+
+
+def test_committed_openapi_matches_the_app(env: Env) -> None:
+    """Schema drift guard: regenerate with scripts/export_openapi.py."""
+    committed_path = Path(__file__).resolve().parent.parent / "docs" / "openapi.json"
+    committed = json.loads(committed_path.read_text(encoding="utf-8"))
+    generated = json.loads(
+        json.dumps(create_app(env.config, clock=env.clock).openapi(), sort_keys=True)
+    )
+    assert committed == generated
 
 
 def test_documented_api_surface_exists(env: Env) -> None:

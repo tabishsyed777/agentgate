@@ -553,3 +553,12 @@ def test_arg_rules_render_in_policy_table(client: TestClient, env: Env) -> None:
 def test_config_defaults_smoke(tmp_path: Path) -> None:
     config = Config(db_path=tmp_path / "x.db", security=SecurityConfig(secret="s"))
     assert config.app_name == "AgentGate"
+
+
+def test_cancel_from_ui(client: TestClient, env: Env) -> None:
+    request_id = _submit(env, key="ui-cancel")
+    csrf = _api_login(client, "operator")
+    response = client.post(f"/requests/{request_id}/cancel", data={"csrf_token": csrf})
+    assert response.status_code == 303
+    page = _page(client, f"/requests/{request_id}")
+    assert "CANCELLED" in page

@@ -107,3 +107,18 @@ def test_database_outage(env: Env, tmp_path: Path) -> None:
     )
     with pytest.raises(sqlite3.OperationalError):
         service.submit(env.users["operator"], tool="fs.write", args={}, idempotency_key="outage")
+
+
+def test_default_runtime_is_offline(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    import socket
+
+    def refuse(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("network access attempted in offline mode")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    request, _ = env.service.submit(
+        env.users["operator"], tool="fs.write", args={"path": "/sandbox/x"}, idempotency_key="offline"
+    )
+    env.service.decide(env.users["approver"], request.id, Action.APPROVE)
+    executed = env.service.execute(env.users["approver"], request.id)
+    assert executed.status is RequestStatus.EXECUTED

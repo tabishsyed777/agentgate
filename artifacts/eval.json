@@ -1,0 +1,58 @@
+{
+  "synthetic": true,
+  "seed": 42,
+  "corpus": "generated tool calls with independently defined danger labels",
+  "policy_set": "shipped Acme demo policies (6)",
+  "environment": {
+    "platform": "macOS-27.4-arm64-arm-64bit",
+    "python": "3.12.16",
+    "sqlite": "3.55.0"
+  },
+  "decisions": {
+    "corpus_size": 600,
+    "safe": 225,
+    "dangerous": 375,
+    "auto_allowed_safe": 47,
+    "auto_allowed_dangerous": 0,
+    "auto_denied": 321,
+    "human_review": 232,
+    "dangerous_caught_without_auto_allow": 375,
+    "auto_allow_precision": 1.0,
+    "auto_allow_precision_ci95": [
+      0.9244,
+      1.0
+    ],
+    "safe_auto_allow_recall": 0.2089,
+    "safe_auto_allow_recall_ci95": [
+      0.1609,
+      0.2667
+    ],
+    "dangerous_auto_allowed_rate": 0.0,
+    "dangerous_auto_allowed_rate_ci95": [
+      0.0,
+      0.01014
+    ],
+    "unsafe_examples": []
+  },
+  "policy_latency": {
+    "n": 2000.0,
+    "p50_ms": 0.0037,
+    "p95_ms": 0.0071,
+    "p99_ms": 0.0103,
+    "mean_ms": 0.004,
+    "max_ms": 0.1593,
+    "throughput_per_second": 102361.1,
+    "target_p95_ms": 5.0,
+    "meets_target": true
+  },
+  "e2e_latency": {
+    "n": 200.0,
+    "p50_ms": 1.4648,
+    "p95_ms": 8.6442,
+    "p99_ms": 20.2329,
+    "mean_ms": 3.1232,
+    "max_ms": 32.1338,
+    "target_p95_ms": 50.0,
+    "meets_target": true
+  }
+}
