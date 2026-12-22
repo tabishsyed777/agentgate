@@ -4,8 +4,8 @@ Resume point for an interrupted run. Updated at the end of every phase.
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0 Plan | IN PROGRESS | SPEC.md written; DECISIONS.md written |
-| 1 Design | TODO | architecture, data model, API contract, state machines, threat model |
+| 0 Plan | DONE | SPEC.md (25 requirements + NFRs), DECISIONS.md |
+| 1 Design | DONE | docs/ARCHITECTURE.md, DATA_MODEL.md, API.md, STATE_MACHINES.md, THREAT_MODEL.md |
 | 2 Foundation | TODO | layout, migrations, config, auth, logs, CI |
 | 3 Core BUILD | TODO | domain + APIs + tests |
 | 4 USE | TODO | web UI + journeys |
@@ -14,4 +14,4 @@ Resume point for an interrupted run. Updated at the end of every phase.
 | 7 Handover | TODO | README, runbook, demo, known issues, matrix |
 
 ## Next
-Finish phase 0 (commit), then write the design documents.
+Phase 2 foundation: package layout, config, migrations, auth, logging, CI.
