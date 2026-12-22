@@ -198,8 +198,8 @@ class Store:
         assignments = ", ".join(f"{column} = ?" for column in columns)
         params: list[Any] = [updates[column] for column in columns]
         params.extend([now, policy_id, org_id])
-        cursor = self.conn.execute(
-            f"UPDATE policies SET {assignments}, version = version + 1, updated_at = ? "
+        cursor = self.conn.execute(  # Allowlisted fields, bound values.
+            f"UPDATE policies SET {assignments}, version = version + 1, updated_at = ? "  # nosec B608
             "WHERE id = ? AND org_id = ?",
             params,
         )
@@ -256,8 +256,8 @@ class Store:
         return request
 
     def get_request(self, request_id: str) -> RequestOut | None:
-        row = self.conn.execute(
-            f"SELECT {REQUEST_COLUMNS} FROM requests WHERE id = ?",
+        row = self.conn.execute(  # Fixed SQL fragments, bound values.
+            f"SELECT {REQUEST_COLUMNS} FROM requests WHERE id = ?",  # nosec B608
             (request_id,),
         ).fetchone()
         return request_from_row(row) if row is not None else None
@@ -265,8 +265,8 @@ class Store:
     def find_request_by_idempotency(
         self, *, org_id: str, requester_id: str, idempotency_key: str
     ) -> RequestOut | None:
-        row = self.conn.execute(
-            f"SELECT {REQUEST_COLUMNS} FROM requests "
+        row = self.conn.execute(  # Fixed SQL fragments, bound values.
+            f"SELECT {REQUEST_COLUMNS} FROM requests "  # nosec B608
             "WHERE org_id = ? AND requester_id = ? AND idempotency_key = ?",
             (org_id, requester_id, idempotency_key),
         ).fetchone()
@@ -290,12 +290,12 @@ class Store:
             where.append("status = ?")
             params.append(status.value)
         clause = " AND ".join(where)
-        total_row = self.conn.execute(
-            f"SELECT COUNT(*) AS n FROM requests WHERE {clause}",
+        total_row = self.conn.execute(  # Fixed SQL fragments, bound values.
+            f"SELECT COUNT(*) AS n FROM requests WHERE {clause}",  # nosec B608
             params,
         ).fetchone()
-        rows = self.conn.execute(
-            f"SELECT {REQUEST_COLUMNS} FROM requests WHERE {clause} "
+        rows = self.conn.execute(  # Fixed SQL fragments, bound values.
+            f"SELECT {REQUEST_COLUMNS} FROM requests WHERE {clause} "  # nosec B608
             "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
             [*params, limit, offset],
         ).fetchall()
@@ -399,12 +399,12 @@ class Store:
             where.append("subject_id = ?")
             params.append(subject_id)
         clause = " AND ".join(where)
-        total_row = self.conn.execute(
-            f"SELECT COUNT(*) AS n FROM audit_events WHERE {clause}",
+        total_row = self.conn.execute(  # Fixed SQL fragments, bound values.
+            f"SELECT COUNT(*) AS n FROM audit_events WHERE {clause}",  # nosec B608
             params,
         ).fetchone()
-        rows = self.conn.execute(
-            "SELECT * FROM audit_events WHERE " + clause + " ORDER BY seq DESC LIMIT ? OFFSET ?",
+        rows = self.conn.execute(  # Fixed SQL fragments, bound values.
+            "SELECT * FROM audit_events WHERE " + clause + " ORDER BY seq DESC LIMIT ? OFFSET ?",  # nosec B608
             [*params, limit, offset],
         ).fetchall()
         return [audit_event_from_row(row) for row in rows], int(total_row["n"])
