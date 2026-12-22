@@ -54,7 +54,7 @@ class Config:
         app = _section(raw, "app")
         database = _section(raw, "database")
         security = _section(raw, "security")
-        requests = _section(raw, "requests")
+        request_settings = _section(raw, "requests")
         metrics = _section(raw, "metrics")
         executor = _section(raw, "executor")
         sandbox = _section(raw, "sandbox")
@@ -78,11 +78,13 @@ class Config:
                 password_min_length=int(security.get("password_min_length", 8)),
                 csrf_header=str(security.get("csrf_header", "X-CSRF-Token")),
             ),
-            default_ttl_seconds=int(requests.get("default_ttl_seconds", 3600)),
-            max_ttl_seconds=int(requests.get("max_ttl_seconds", 604800)),
-            max_args_chars=_env_int("MAX_ARGS_CHARS", int(requests.get("max_args_chars", 10000))),
+            default_ttl_seconds=int(request_settings.get("default_ttl_seconds", 3600)),
+            max_ttl_seconds=int(request_settings.get("max_ttl_seconds", 604800)),
+            max_args_chars=_env_int(
+                "MAX_ARGS_CHARS", int(request_settings.get("max_args_chars", 10000))
+            ),
             rate_limit_per_minute=_env_int(
-                "RATE_LIMIT_PER_MINUTE", int(requests.get("rate_limit_per_minute", 60))
+                "RATE_LIMIT_PER_MINUTE", int(request_settings.get("rate_limit_per_minute", 60))
             ),
             sla_seconds=_env_int("SLA_SECONDS", int(metrics.get("sla_seconds", 3600))),
             executor_kind=_env_str("EXECUTOR", str(executor.get("kind", "fake"))),
