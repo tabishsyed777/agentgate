@@ -43,7 +43,7 @@ Legend: `command:` = pipeline gate, otherwise a pytest node.
 | ID | Requirement | Evidence |
 |---|---|---|
 | NFR1 | ≥90 % line / ≥85 % branch coverage gate | command: make cov (measured 96.28 % total, branch on) |
-| NFR2 | Deterministic tests | test_properties.py::test_evaluation_is_deterministic<br>test_properties.py::test_audit_chain_always_verifies_after_appends<br>command: three consecutive `pytest` runs (283 → 285 green, recorded in PROGRESS.md) |
+| NFR2 | Deterministic tests | test_properties.py::test_evaluation_is_deterministic<br>test_properties.py::test_audit_chain_always_verifies_after_appends<br>command: three consecutive `pytest` runs of the final suite (291 passed each, exit 0) |
 | NFR3 | One-command demo and proof | command: make demo<br>command: make prove |
 | NFR4 | Offline default runtime | test_failure_injection.py::test_default_runtime_is_offline |
 
