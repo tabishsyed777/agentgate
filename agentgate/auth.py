@@ -121,12 +121,16 @@ def create_user(
     min_password_length: int = 8,
     api_token: str | None = None,
     user_id: str | None = None,
+    salt: str | None = None,
 ) -> User:
     if len(password) < min_password_length:
         raise ValueError(f"password must be at least {min_password_length} characters")
     if not username.strip():
         raise ValueError("username must not be empty")
-    salt, password_hash = new_password_material(password, iterations)
+    if salt is None:
+        salt, password_hash = new_password_material(password, iterations)
+    else:
+        password_hash = hash_password(password, salt, iterations)
     uid = user_id or generate_id("usr")
     conn.execute(
         """
