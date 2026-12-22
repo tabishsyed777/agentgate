@@ -125,6 +125,6 @@ changes to the stored string are detected too.
 
 ## Migration policy
 
-`migrations/NNN_name.up.sql` and `.down.sql`, applied in filename order and
+`agentgate/migrations/NNN_name.up.sql` and `.down.sql`, applied in filename order and
 recorded in `schema_migrations(version, name, applied_at)`. Up and down are both
 tested in CI (`up → down → up`).

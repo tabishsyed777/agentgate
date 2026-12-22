@@ -8,7 +8,6 @@ WORKDIR /app
 
 COPY pyproject.toml README.md config.yaml ./
 COPY agentgate ./agentgate
-COPY migrations ./migrations
 
 RUN pip install --no-cache-dir .
 

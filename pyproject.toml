@@ -37,7 +37,7 @@ agentgate = "agentgate.cli:main"
 include = ["agentgate*"]
 
 [tool.setuptools.package-data]
-agentgate = ["templates/*.html", "static/*"]
+agentgate = ["templates/*.html", "static/*", "migrations/*.sql"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

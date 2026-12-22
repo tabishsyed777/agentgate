@@ -163,7 +163,7 @@ security scan, secret scan and container build.
 ```
 agentgate/
   agentgate/          application package (api, web, service, store, policies, ...)
-  migrations/         up/down SQL
+  agentgate/migrations/         up/down SQL
   tests/              pytest suite (unit, property, integration, API, UI, security, concurrency)
   docs/               architecture, data model, API, threat model, runbook, demo, issues
   scripts/            demo, evaluation, OpenAPI export

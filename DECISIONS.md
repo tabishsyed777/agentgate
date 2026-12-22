@@ -20,7 +20,7 @@ from the requested default stack are marked **DEVIATION** and are also repeated 
 - **Context:** Postgres is not running in this environment, and the product is a
   single-node local tool.
 - **Decision:** SQLite in WAL mode behind a thin repository layer; SQL lives in
-  `migrations/*.sql` so a Postgres port is a driver swap, not a rewrite.
+  `agentgate/migrations/*.sql` so a Postgres port is a driver swap, not a rewrite.
 - **Consequence:** no Testcontainers; integration tests use a real SQLite file
   database. Concurrency guarantees rely on `BEGIN IMMEDIATE` + conditional
   `UPDATE ... WHERE status = ?`.
