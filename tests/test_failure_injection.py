@@ -117,7 +117,10 @@ def test_default_runtime_is_offline(env: Env, monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.setattr(socket.socket, "connect", refuse)
     request, _ = env.service.submit(
-        env.users["operator"], tool="fs.write", args={"path": "/sandbox/x"}, idempotency_key="offline"
+        env.users["operator"],
+        tool="fs.write",
+        args={"path": "/sandbox/x"},
+        idempotency_key="offline",
     )
     env.service.decide(env.users["approver"], request.id, Action.APPROVE)
     executed = env.service.execute(env.users["approver"], request.id)

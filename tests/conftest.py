@@ -20,8 +20,13 @@ from agentgate.migrate import up
 from agentgate.models import ArgOp, ArgRule, Effect, PolicyIn, Role
 from agentgate.service import Service
 from fastapi.testclient import TestClient
+from hypothesis import settings as hypothesis_settings
 
 BASE_TIME = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+
+# Property tests must be reproducible: fixed example generation, no wall-clock deadline.
+hypothesis_settings.register_profile("deterministic", derandomize=True, deadline=None)
+hypothesis_settings.load_profile("deterministic")
 PASSWORD = "test-pass-123"
 
 

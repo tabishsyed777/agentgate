@@ -245,3 +245,10 @@ def test_parse_arg_rules() -> None:
 def test_decision_dataclass() -> None:
     decision = Decision(Effect.DENY, None, None, "no matching policy")
     assert decision.effect is Effect.DENY
+
+
+def test_policy_values_are_literal_not_code() -> None:
+    rule = _rule("a", ArgOp.EQUALS, "$(id)")
+    policy = _policy("p", rules=[rule])
+    assert evaluate([policy], "t", {"a": "$(id)"}).effect is Effect.ALLOW
+    assert evaluate([policy], "t", {"a": "uid=0(root)"}).effect is Effect.DENY

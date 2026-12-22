@@ -509,3 +509,11 @@ def test_metrics_permissions(env: Env) -> None:
     assert env.service.metrics(env.users["admin"]).submitted == 0
     with pytest.raises(Forbidden):
         env.service.metrics(env.users["operator"])
+
+
+def test_login_unknown_user_same_error(env: Env) -> None:
+    with pytest.raises(Unauthorized) as wrong:
+        env.service.login(username="operator", password="wrong")
+    with pytest.raises(Unauthorized) as unknown:
+        env.service.login(username="ghost", password="wrong")
+    assert str(wrong.value) == str(unknown.value)
