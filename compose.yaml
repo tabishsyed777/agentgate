@@ -1,0 +1,12 @@
+services:
+  agentgate:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AGENTGATE_DB_PATH: /app/data/agentgate.db
+      AGENTGATE_SECRET: ${AGENTGATE_SECRET:-dev-secret-change-me}
+      AGENTGATE_LOG_LEVEL: INFO
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

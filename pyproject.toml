@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentgate"
+version = "1.0.0"
+description = "AgentGate: local policy and approval gateway for AI-agent tool calls"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi==0.168.3",
+  "uvicorn[standard]==0.58.0",
+  "jinja2==3.1.6",
+  "pydantic==2.14.4",
+  "PyYAML==6.0.5",
+  "python-multipart==0.0.37",
+  "httpx==0.29.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "coverage==7.18.0",
+  "hypothesis==6.177.1",
+  "ruff==0.17.8",
+  "mypy==2.5.0",
+  "types-PyYAML",
+]
+
+[project.scripts]
+agentgate = "agentgate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agentgate*"]
+
+[tool.setuptools.package-data]
+agentgate = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["slow: longer-running checks"]
+
+[tool.coverage.run]
+branch = true
+source = ["agentgate"]
+omit = ["agentgate/cli.py"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = false
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "\\.\\.\\.",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["agentgate", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+ignore = ["S311"]  # non-cryptographic randomness is used only for seed data
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S108"]
+"scripts/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+pretty = true
+exclude = ["migrations/"]

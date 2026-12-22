@@ -1,0 +1,40 @@
+# AgentGate defaults. Environment variables (AGENTGATE_*) override these values.
+app:
+  name: AgentGate
+  version: 1.0.0
+
+database:
+  path: data/agentgate.db
+  busy_timeout_ms: 5000
+
+security:
+  # Override in production: AGENTGATE_SECRET
+  secret: dev-secret-change-me
+  session_ttl_seconds: 43200          # 12h
+  cookie_name: agentgate_session
+  cookie_secure: false               # true behind TLS
+  pbkdf2_iterations: 260000
+  password_min_length: 8
+  csrf_header: X-CSRF-Token
+
+requests:
+  default_ttl_seconds: 3600
+  max_ttl_seconds: 604800
+  max_args_chars: 10000
+  rate_limit_per_minute: 60
+
+metrics:
+  sla_seconds: 3600
+
+executor:
+  kind: fake                        # fake | http
+  http_allow_hosts: []              # only used when kind=http
+
+sandbox:
+  root: /sandbox
+
+seed:
+  random_seed: 42
+
+logging:
+  level: INFO

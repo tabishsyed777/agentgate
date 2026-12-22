@@ -6,7 +6,7 @@ Resume point for an interrupted run. Updated at the end of every phase.
 |---|---|---|
 | 0 Plan | DONE | SPEC.md (25 requirements + NFRs), DECISIONS.md |
 | 1 Design | DONE | docs/ARCHITECTURE.md, DATA_MODEL.md, API.md, STATE_MACHINES.md, THREAT_MODEL.md |
-| 2 Foundation | TODO | layout, migrations, config, auth, logs, CI |
+| 2 Foundation | IN PROGRESS | layout, config, migrations, auth primitives, JSON logging, CI files; local ruff/mypy/32 tests green. Full CI coverage gate deferred until the product exists (phase 5). |
 | 3 Core BUILD | TODO | domain + APIs + tests |
 | 4 USE | TODO | web UI + journeys |
 | 5 Verification | TODO | full suite, 3 green runs |
