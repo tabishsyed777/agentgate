@@ -585,9 +585,15 @@ section.founder-band {
   .founder-contacts { justify-content: center; }
 }
 @media (max-width: 560px) {
-  .founder-card { padding: 30px 18px; border-radius: 20px; }
-  .contact-chip { font-size: 12.5px; padding: 8px 12px; }
+  .founder-card { padding: 28px 18px; border-radius: 20px; width: 100%; max-width: 100%; }
+  .founder-roles { flex-direction: column; gap: 3px; }
+  .founder-sep { display: none; }
+  .founder-actions-row { width: 100%; align-items: stretch; }
+  .founder-contacts { flex-direction: column; width: 100%; align-items: stretch; gap: 9px; }
+  .contact-chip { font-size: 13px; padding: 10px 14px; width: 100%; justify-content: center; white-space: normal; overflow-wrap: anywhere; }
   .founder-cta { width: 100%; justify-content: center; }
+  .founder-band { min-width: 0; max-width: 100%; }
+  .founder-content { width: 100%; }
 }
 
 footer { border-top: 1px solid var(--border); padding: 28px 0 46px; color: var(--dim); font-size: 13px; }
