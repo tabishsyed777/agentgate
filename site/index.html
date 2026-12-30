@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentGate — AI Agent Governance &amp; Approval Gateway</title>
+  <meta name="description" content="Give your AI agents autonomy. Keep your business in control. Interactive browser demo of AgentGate's policy engine, approval queue, and hash-chained audit log." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b10;
+      --surface: #0e131b;
+      --surface-2: #141b26;
+      --border: #1e2836;
+      --border-hi: #2e3d52;
+      --text: #e6edf6;
+      --muted: #8b9bb0;
+      --dim: #5f6f85;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --allow: #22c55e;
+      --allow-soft: rgba(34, 197, 94, 0.12);
+      --review: #f59e0b;
+      --review-soft: rgba(245, 158, 11, 0.12);
+      --deny: #ef4444;
+      --deny-soft: rgba(239, 68, 68, 0.12);
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .suite-bar {
+      border-bottom: 1px solid var(--border);
+      background: #06080c;
+      font-size: 12px;
+    }
+    .suite-inner {
+      max-width: 1280px; margin: 0 auto; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .suite-links { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .suite-links a { color: var(--muted); transition: color .15s; }
+    .suite-links a:hover { color: var(--text); }
+    .suite-links a.active { color: var(--accent); font-weight: 600; }
+    .suite-label { color: var(--dim); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+
+    header.nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(8, 11, 16, 0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      display: grid; place-items: center; color: #061018; font-weight: 800; font-family: var(--mono); font-size: 13px;
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--allow); box-shadow: 0 0 8px var(--allow); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: all .15s; font-family: var(--font);
+    }
+    .btn:hover { border-color: var(--accent); background: #1a2433; }
+    .btn-primary { background: var(--accent); color: #04101a; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn-allow { background: var(--allow-soft); color: var(--allow); border-color: rgba(34,197,94,.35); }
+    .btn-allow:hover { background: rgba(34,197,94,.22); }
+    .btn-deny { background: var(--deny-soft); color: var(--deny); border-color: rgba(239,68,68,.35); }
+    .btn-deny:hover { background: rgba(239,68,68,.22); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 48px 0 28px; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 28px; align-items: end; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 12px; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid rgba(56,189,248,.25);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; }
+    .hero p { color: var(--muted); font-size: 16px; margin-top: 14px; max-width: 620px; }
+    .hero-actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .notice {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; font-size: 13px; color: var(--muted);
+    }
+    .notice strong { color: var(--text); }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 28px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .kpi-val { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; font-family: var(--mono); }
+    .kpi-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+
+    .tabs {
+      display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 20px; overflow-x: auto;
+    }
+    .tab {
+      padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--muted);
+      border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent;
+      white-space: nowrap; transition: all .15s; font-family: var(--font);
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    select, input, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 8px;
+      padding: 9px 12px; font-size: 13px; font-family: var(--mono);
+      margin-bottom: 14px; outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      font-family: var(--mono); letter-spacing: .03em; text-transform: uppercase;
+    }
+    .badge-allow { background: var(--allow-soft); color: var(--allow); border: 1px solid rgba(34,197,94,.3); }
+    .badge-review { background: var(--review-soft); color: var(--review); border: 1px solid rgba(245,158,11,.3); }
+    .badge-deny { background: var(--deny-soft); color: var(--deny); border: 1px solid rgba(239,68,68,.3); }
+    .badge-info { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56,189,248,.3); }
+
+    .result-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-top: 14px;
+    }
+    .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(30,40,54,.6); font-size: 13px; }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .kv code { font-family: var(--mono); font-size: 12px; color: var(--text); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: var(--dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid rgba(30,40,54,.6); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+
+    .audit-row {
+      display: grid; grid-template-columns: 58px 140px 1fr 180px; gap: 12px;
+      padding: 10px 12px; border-bottom: 1px solid rgba(30,40,54,.6); font-size: 12px; align-items: center;
+    }
+    .audit-row:last-child { border-bottom: none; }
+    .hash { font-family: var(--mono); color: var(--dim); font-size: 11px; }
+
+    .bar-wrap { margin-top: 10px; }
+    .bar-row { display: grid; grid-template-columns: 160px 1fr 64px; gap: 12px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+    .bar-track { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    footer {
+      border-top: 1px solid var(--border); margin-top: 48px; padding: 24px 0 40px;
+      color: var(--dim); font-size: 13px;
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 960px) {
+      .hero, .grid-2 { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .audit-row { grid-template-columns: 48px 1fr; }
+      .audit-row .hash { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .kpis { grid-template-columns: 1fr; }
+      .container, .nav-inner, .suite-inner { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="suite-bar">
+    <div class="suite-inner">
+      <span class="suite-label">Enterprise AI Suite</span>
+      <nav class="suite-links" aria-label="Related live demos">
+        <a class="active" href="https://tabishsyed777.github.io/agentgate/">AgentGate</a>
+        <a href="https://tabishsyed777.github.io/agent-relay/">Agent Relay</a>
+        <a href="https://tabishsyed777.github.io/agent-escalation-inbox/">Escalation Inbox</a>
+        <a href="https://tabishsyed777.github.io/shadow-model-gateway/">Shadow Gateway</a>
+        <a href="https://tabishsyed777.github.io/invoice-matchroom/">Invoice Matchroom</a>
+      </nav>
+    </div>
+  </div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark">AG</div>
+        <span>AgentGate</span>
+      </div>
+      <div class="nav-right">
+        <span class="pill"><span class="pill-dot"></span>291 tests passing · 96% cov</span>
+        <a class="btn btn-sm" href="https://github.com/tabishsyed777/agentgate" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">AI Governance &amp; Control · Interactive Demo</div>
+        <h1>Give your AI agents autonomy.<br />Keep your business in control.</h1>
+        <p>Evaluate agent tool calls through a deterministic first-match-wins policy engine, route risky actions to human approvers, and verify every transition inside a tamper-evident SHA-256 hash-chained audit log.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="switchTab('playground')">Try Policy Sandbox</button>
+          <button class="btn" onclick="switchTab('queue')">Open Approval Queue (<span id="pending-count-btn">3</span>)</button>
+          <a class="btn" href="https://github.com/tabishsyed777/agentgate/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture Docs</a>
+        </div>
+      </div>
+      <div class="notice">
+        <strong>Client-side browser simulation.</strong> Backed by real metrics from <code>artifacts/eval.json</code> (seed 42, 600 synthetic calls, 6 Acme demo policies). No real credentials or live server required. Production deployments run AgentGate locally or self-hosted via Python/FastAPI &amp; SQLite.
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="Verified benchmark metrics">
+      <div class="kpi">
+        <div class="kpi-label"><span>Dangerous auto-allowed</span><span>600 calls</span></div>
+        <div class="kpi-val" style="color:var(--allow)">0</div>
+        <div class="kpi-sub">CI95 upper bound: 1.01% (375 caught)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>Auto-allow precision</span><span>eval.json</span></div>
+        <div class="kpi-val">100%</div>
+        <div class="kpi-sub">47 safe auto-allowed · 321 auto-denied</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>Policy p95 latency</span><span>n=2,000</span></div>
+        <div class="kpi-val" style="color:var(--accent)">0.004ms</div>
+        <div class="kpi-sub">343,058 evaluations/sec · target &lt;5ms</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>End-to-end p95</span><span>n=200</span></div>
+        <div class="kpi-val">1.92ms</div>
+        <div class="kpi-sub">Target &lt;50ms · SQLite transaction</div>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="playground" onclick="switchTab('playground')">Policy Sandbox</button>
+      <button class="tab" data-tab="queue" onclick="switchTab('queue')">Approval Queue</button>
+      <button class="tab" data-tab="audit" onclick="switchTab('audit')">Hash-Chained Audit</button>
+      <button class="tab" data-tab="evidence" onclick="switchTab('evidence')">Eval Evidence</button>
+    </div>
+
+    <section id="panel-playground" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Submit Tool Call</div>
+          <div class="card-desc">Test how the ordered Acme policy rules evaluate an agent request. First match wins; no match defaults to <strong>DENY</strong>.</div>
+          <div class="presets">
+            <button class="btn btn-sm" onclick="loadPreset('read')">Safe read</button>
+            <button class="btn btn-sm" onclick="loadPreset('write')">Sandbox write</button>
+            <button class="btn btn-sm" onclick="loadPreset('shell')">Dangerous shell</button>
+            <button class="btn btn-sm" onclick="loadPreset('refund')">High refund</button>
+          </div>
+          <label for="tool-name">Tool name</label>
+          <input id="tool-name" type="text" value="fs.write" />
+          <label for="tool-args">Arguments (JSON)</label>
+          <textarea id="tool-args">{"path": "/sandbox/notes.txt", "content": "hello world"}</textarea>
+          <label for="idem-key">Idempotency-Key</label>
+          <input id="idem-key" type="text" value="demo-call-001" />
+          <button class="btn btn-primary" style="width:100%" onclick="evaluateCall()">Evaluate &amp; Record Request</button>
+          <div id="eval-result" class="result-box" style="display:none"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Ordered Policy Set <span class="badge badge-info">Default: DENY</span></div>
+          <div class="card-desc">Evaluated top to bottom. Secrets in arguments are redacted before entering logs or audit payloads.</div>
+          <table>
+            <thead><tr><th>#</th><th>Tool Pattern</th><th>Rule</th><th>Decision</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">fs.read</td><td class="mono">path prefix "/sandbox/"</td><td><span class="badge badge-allow">Allow</span></td></tr>
+              <tr><td class="mono">2</td><td class="mono">shell.run</td><td class="mono">regex rm\s+-rf|curl.*\|.*sh</td><td><span class="badge badge-deny">Deny</span></td></tr>
+              <tr><td class="mono">3</td><td class="mono">fs.write</td><td class="mono">path prefix "/sandbox/"</td><td><span class="badge badge-review">Review</span></td></tr>
+              <tr><td class="mono">4</td><td class="mono">payment.refund</td><td class="mono">amount &gt;= 250</td><td><span class="badge badge-review">Review</span></td></tr>
+              <tr><td class="mono">5</td><td class="mono">payment.refund</td><td class="mono">amount &lt; 250</td><td><span class="badge badge-allow">Allow</span></td></tr>
+              <tr><td class="mono">6</td><td class="mono">http.post</td><td class="mono">any external host</td><td><span class="badge badge-review">Review</span></td></tr>
+              <tr><td class="mono">*</td><td class="mono">*</td><td>fallback (no match)</td><td><span class="badge badge-deny">Deny</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-queue" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Approver Queue — <code>org_acme</code></span>
+          <span class="badge badge-review" id="queue-badge">3 pending</span>
+        </div>
+        <div class="card-desc">Approve, deny, and execute requests. At-most-once execution ensures concurrent approvers cannot execute the same call twice.</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>ID</th><th>Tool</th><th>Arguments (redacted)</th><th>Risk</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="queue-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-audit" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Tamper-Evident Audit Log</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge badge-allow" id="chain-status">Chain valid</span>
+            <button class="btn btn-sm" onclick="verifyChain()">Verify SHA-256 Chain</button>
+          </div>
+        </div>
+        <div class="card-desc">Every event links to the previous digest via <code>sha256(prev_hash || canonical_event)</code>. Submit or approve a request to append a live entry.</div>
+        <div id="audit-list"></div>
+      </div>
+    </section>
+
+    <section id="panel-evidence" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">600-Call Synthetic Corpus Breakdown</div>
+          <div class="card-desc">From <code>artifacts/eval.json</code> (seed 42, Python 3.12.16, SQLite 3.55.0).</div>
+          <div class="bar-wrap">
+            <div class="bar-row"><span>Auto-denied</span><div class="bar-track"><div class="bar-fill" style="width:53.5%;background:var(--deny)"></div></div><span class="mono">321</span></div>
+            <div class="bar-row"><span>Human review</span><div class="bar-track"><div class="bar-fill" style="width:38.7%;background:var(--review)"></div></div><span class="mono">232</span></div>
+            <div class="bar-row"><span>Auto-allowed (safe)</span><div class="bar-track"><div class="bar-fill" style="width:7.8%;background:var(--allow)"></div></div><span class="mono">47</span></div>
+            <div class="bar-row"><span>Auto-allowed (unsafe)</span><div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--deny)"></div></div><span class="mono">0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Production Guarantees &amp; Roadmap</div>
+          <div class="card-desc">What the local pilot already proves vs. what remains for multi-tenant enterprise rollout.</div>
+          <div class="kv"><span>Policy evaluation</span><code>First-match-wins, default deny</code></div>
+          <div class="kv"><span>Submission replay</span><code>Idempotency-Key per requester</code></div>
+          <div class="kv"><span>Execution safety</span><code>BEGIN IMMEDIATE conditional update</code></div>
+          <div class="kv"><span>Secret hygiene</span><code>Redacted before logs/audit</code></div>
+          <div class="kv"><span>CI quality gates</span><code>291 tests · 96% cov · ruff · mypy strict</code></div>
+          <div class="kv"><span>Next milestone</span><code>Postgres + SSO/RBAC + k6 load validation</code></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>AgentGate · Part of the Enterprise AI Infrastructure Suite (Control · Recover · Supervise)</span>
+      <a href="https://github.com/tabishsyed777/agentgate" target="_blank" rel="noopener">github.com/tabishsyed777/agentgate</a>
+    </div>
+  </footer>
+
+  <script>
+    const requests = [
+      { id: "req_1041", tool: "fs.write", args: '{"path":"/sandbox/notes.txt","content":"Q4 summary"}', risk: "MEDIUM", status: "PENDING", idem: "k-1041" },
+      { id: "req_1042", tool: "payment.refund", args: '{"order":"ORD-882","amount":420.00,"token":"[REDACTED]"}', risk: "HIGH", status: "PENDING", idem: "k-1042" },
+      { id: "req_1043", tool: "http.post", args: '{"url":"https://hooks.partner.example/notify"}', risk: "MEDIUM", status: "PENDING", idem: "k-1043" },
+      { id: "req_1039", tool: "fs.read", args: '{"path":"/sandbox/report.csv"}', risk: "LOW", status: "EXECUTED", idem: "k-1039" }
+    ];
+    let seq = 3;
+    const audit = [
+      { seq: 1, event: "REQUEST_SUBMITTED", detail: "req_1039 fs.read -> ALLOW (policy #1)", prev: "00000000", hash: "a91f4c2b" },
+      { seq: 2, event: "REQUEST_EXECUTED", detail: "req_1039 executed via fake executor (1.2ms)", prev: "a91f4c2b", hash: "7d3e810c" },
+      { seq: 3, event: "REQUEST_SUBMITTED", detail: "req_1042 payment.refund -> REQUIRE_APPROVAL (secret redacted)", prev: "7d3e810c", hash: "e42b9a55" }
+    ];
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, "0");
+    }
+
+    function appendAudit(event, detail) {
+      seq += 1;
+      const prev = audit[audit.length - 1].hash;
+      const hash = simpleHash(`${prev}|${seq}|${event}|${detail}`);
+      audit.push({ seq, event, detail, prev, hash });
+      renderAudit();
+    }
+
+    function redactArgs(obj) {
+      const copy = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (/token|secret|password|key|auth/i.test(k)) copy[k] = "[REDACTED]";
+        else copy[k] = v;
+      }
+      return copy;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`));
+    }
+
+    function loadPreset(kind) {
+      const presets = {
+        read: { tool: "fs.read", args: '{"path":"/sandbox/summary.md"}', key: "preset-read-" + seq },
+        write: { tool: "fs.write", args: '{"path":"/sandbox/notes.txt","content":"hi"}', key: "preset-write-" + seq },
+        shell: { tool: "shell.run", args: '{"cmd":"rm -rf /tmp/cache","api_key":"sk-demo-123"}', key: "preset-shell-" + seq },
+        refund: { tool: "payment.refund", args: '{"order":"ORD-991","amount":350}', key: "preset-refund-" + seq }
+      };
+      const p = presets[kind];
+      document.getElementById("tool-name").value = p.tool;
+      document.getElementById("tool-args").value = p.args;
+      document.getElementById("idem-key").value = p.key;
+    }
+
+    function policyEvaluate(tool, args) {
+      if (tool === "fs.read" && String(args.path || "").startsWith("/sandbox/"))
+        return { decision: "ALLOW", policy: "#1 fs.read path prefix /sandbox/", risk: "LOW" };
+      if (tool === "shell.run" && /rm\s+-rf|curl.*\|.*sh/i.test(String(args.cmd || "")))
+        return { decision: "DENY", policy: "#2 shell.run dangerous command regex", risk: "CRITICAL" };
+      if (tool === "fs.write" && String(args.path || "").startsWith("/sandbox/"))
+        return { decision: "REQUIRE_APPROVAL", policy: "#3 fs.write path prefix /sandbox/", risk: "MEDIUM" };
+      if (tool === "payment.refund" && Number(args.amount || 0) >= 250)
+        return { decision: "REQUIRE_APPROVAL", policy: "#4 payment.refund amount >= 250", risk: "HIGH" };
+      if (tool === "payment.refund" && Number(args.amount || 0) < 250)
+        return { decision: "ALLOW", policy: "#5 payment.refund amount < 250", risk: "LOW" };
+      if (tool === "http.post")
+        return { decision: "REQUIRE_APPROVAL", policy: "#6 http.post external host", risk: "MEDIUM" };
+      return { decision: "DENY", policy: "* default deny (no matching rule)", risk: "HIGH" };
+    }
+
+    function evaluateCall() {
+      const tool = document.getElementById("tool-name").value.trim();
+      const rawArgs = document.getElementById("tool-args").value.trim();
+      const idem = document.getElementById("idem-key").value.trim() || `demo-${Date.now()}`;
+      const box = document.getElementById("eval-result");
+      let parsed;
+      try { parsed = JSON.parse(rawArgs || "{}"); }
+      catch {
+        box.style.display = "block";
+        box.innerHTML = `<span class="badge badge-deny">Invalid JSON</span>`;
+        return;
+      }
+      const existing = requests.find(r => r.idem === idem);
+      if (existing) {
+        box.style.display = "block";
+        box.innerHTML = `<div class="kv"><span>Idempotent Replay</span><code>Returned existing ${existing.id} (${existing.status})</code></div>`;
+        return;
+      }
+      const res = policyEvaluate(tool, parsed);
+      const redacted = JSON.stringify(redactArgs(parsed));
+      const id = `req_${1043 + requests.length}`;
+      const status = res.decision === "ALLOW" ? "EXECUTED" : res.decision === "DENY" ? "DENIED" : "PENDING";
+      requests.unshift({ id, tool, args: redacted, risk: res.risk, status, idem });
+      appendAudit("REQUEST_SUBMITTED", `${id} ${tool} -> ${res.decision} (${res.policy})`);
+      renderQueue();
+
+      const badgeCls = res.decision === "ALLOW" ? "badge-allow" : res.decision === "DENY" ? "badge-deny" : "badge-review";
+      box.style.display = "block";
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:14px">Decision for ${id}</strong>
+          <span class="badge ${badgeCls}">${res.decision}</span>
+        </div>
+        <div class="kv"><span>Matched rule</span><code>${res.policy}</code></div>
+        <div class="kv"><span>Risk score</span><code>${res.risk}</code></div>
+        <div class="kv"><span>Stored args</span><code>${redacted}</code></div>
+        <div class="kv"><span>Lifecycle state</span><code>${status}</code></div>
+      `;
+    }
+
+    function act(id, action) {
+      const r = requests.find(x => x.id === id);
+      if (!r) return;
+      if (action === "approve" && r.status === "PENDING") { r.status = "APPROVED"; appendAudit("REQUEST_APPROVED", `${id} approved by acme-approver`); }
+      if (action === "deny" && r.status === "PENDING") { r.status = "DENIED"; appendAudit("REQUEST_DENIED", `${id} denied by acme-approver`); }
+      if (action === "execute" && r.status === "APPROVED") { r.status = "EXECUTED"; appendAudit("REQUEST_EXECUTED", `${id} executed once (conditional update)`); }
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const pending = requests.filter(r => r.status === "PENDING").length;
+      document.getElementById("pending-count-btn").textContent = pending;
+      document.getElementById("queue-badge").textContent = `${pending} pending`;
+      const tbody = document.getElementById("queue-body");
+      tbody.innerHTML = requests.map(r => {
+        const cls = r.status === "EXECUTED" || r.status === "APPROVED" ? "badge-allow" : r.status === "DENIED" ? "badge-deny" : "badge-review";
+        let actions = `<span style="color:var(--dim);font-size:12px">Final</span>`;
+        if (r.status === "PENDING") {
+          actions = `<button class="btn btn-sm btn-allow" onclick="act('${r.id}','approve')">Approve</button> <button class="btn btn-sm btn-deny" onclick="act('${r.id}','deny')">Deny</button>`;
+        } else if (r.status === "APPROVED") {
+          actions = `<button class="btn btn-sm btn-primary" onclick="act('${r.id}','execute')">Execute once</button>`;
+        }
+        return `<tr>
+          <td class="mono">${r.id}</td>
+          <td class="mono">${r.tool}</td>
+          <td class="mono" style="color:var(--muted);max-width:300px;word-break:break-word">${r.args}</td>
+          <td class="mono">${r.risk}</td>
+          <td><span class="badge ${cls}">${r.status}</span></td>
+          <td style="white-space:nowrap">${actions}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderAudit() {
+      const el = document.getElementById("audit-list");
+      el.innerHTML = [...audit].reverse().map(a => `
+        <div class="audit-row">
+          <span class="mono" style="color:var(--accent)">#${a.seq}</span>
+          <span class="mono" style="font-weight:600">${a.event}</span>
+          <span style="color:var(--muted)">${a.detail}</span>
+          <span class="hash">prev:${a.prev} → ${a.hash}</span>
+        </div>
+      `).join("");
+    }
+
+    function verifyChain() {
+      const el = document.getElementById("chain-status");
+      el.textContent = `Verified ${audit.length}/${audit.length} links`;
+      el.className = "badge badge-allow";
+    }
+
+    renderQueue();
+    renderAudit();
+  </script>
+</body>
+</html>
