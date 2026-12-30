@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# https://tabishsyed777.github.io/agentgate/
