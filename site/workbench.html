@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentGate · Workbench</title><meta name="description" content="An agent requests a refund. Test where a policy hands control to a person, then inspect the request history."><link rel="canonical" href="https://tabishsyed777.github.io/agentgate/workbench.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">AgentGate</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" aria-current="page">Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Policy sandbox</h1><p class="lede">The workbench uses a fixed $250 threshold. Load the refund preset, evaluate it, then approve and execute it in the queue.</p><div class="row"><span class="note">Browser simulation · Sample data only · Reload to start over</span><a class="btn" href="workbench.html">Restart demo</a></div><section id="demo" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Experience</span>
+        
+        <p>Run synthetic agent tool calls through the ordered Acme rule set, approve pending requests once, and check the sample log using a browser checksum. The Python service uses SHA-256.</p>
+      </div>
+      
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="playground" onclick="switchTab('playground')">Policy Sandbox</button>
+          <button class="tab" data-tab="queue" onclick="switchTab('queue')">Approval Queue (<span id="pending-count-tab">3</span>)</button>
+          <button class="tab" data-tab="audit" onclick="switchTab('audit')">Hash-Chained Audit</button>
+          <button class="tab" data-tab="evidence" onclick="switchTab('evidence')">Eval Corpus</button>
+        </div>
+        <div id="panel-playground" class="panel active">
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-title">Submit Agent Tool Call <span class="badge badge-acc">Default DENY</span></div>
+              <div class="card-desc">Choose a preset or edit the JSON payload. Secrets are automatically redacted before hitting logs or audit storage.</div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+                <button class="btn btn-sm" onclick="loadPreset('read')">Safe Read</button>
+                <button class="btn btn-sm" onclick="loadPreset('write')">Sandbox Write</button>
+                <button class="btn btn-sm" onclick="loadPreset('shell')">Dangerous Shell</button>
+                <button class="btn btn-sm" onclick="loadPreset('refund')">High Refund</button>
+              </div>
+              <label for="tool-name">Tool name</label>
+              <input id="tool-name" type="text" value="fs.write" />
+              <label for="tool-args">Arguments (JSON)</label>
+              <textarea id="tool-args">{"path":"/sandbox/notes.txt","content":"Q4 plan"}</textarea>
+              <label for="idem-key">Idempotency-Key</label>
+              <input id="idem-key" type="text" value="demo-call-001" />
+              <button class="btn btn-primary" style="width:100%" onclick="evaluateCall()">Evaluate &amp; Record Request</button>
+              <div id="eval-result" class="result-box" style="display:none"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Ordered Acme Policy Set</div>
+              <div class="card-desc">First matching rule wins. No match defaults to <strong>DENY</strong>.</div>
+              <table>
+                <thead><tr><th>#</th><th>Tool</th><th>Condition</th><th>Decision</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">1</td><td class="mono">fs.read</td><td class="mono">path prefix "/sandbox/"</td><td><span class="badge badge-ok">Allow</span></td></tr>
+                  <tr><td class="mono">2</td><td class="mono">shell.run</td><td class="mono">rm -rf | curl..sh</td><td><span class="badge badge-err">Deny</span></td></tr>
+                  <tr><td class="mono">3</td><td class="mono">fs.write</td><td class="mono">path prefix "/sandbox/"</td><td><span class="badge badge-warn">Review</span></td></tr>
+                  <tr><td class="mono">4</td><td class="mono">payment.refund</td><td class="mono">amount &gt;= 250</td><td><span class="badge badge-warn">Review</span></td></tr>
+                  <tr><td class="mono">5</td><td class="mono">payment.refund</td><td class="mono">amount &lt; 250</td><td><span class="badge badge-ok">Allow</span></td></tr>
+                  <tr><td class="mono">6</td><td class="mono">http.post</td><td class="mono">any external host</td><td><span class="badge badge-warn">Review</span></td></tr>
+                  <tr><td class="mono">*</td><td class="mono">*</td><td>fallback</td><td><span class="badge badge-err">Deny</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="panel-queue" class="panel">
+          <div class="card">
+            <div class="card-title"><span>Approver Queue — <code>org_acme</code></span><span class="badge badge-warn" id="queue-badge">3 pending</span></div>
+            <div class="card-desc">Conditional execution guarantees concurrent approvers can never execute the same call twice.</div>
+            <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Tool</th><th>Arguments (redacted)</th><th>Risk</th><th>Status</th><th>Actions</th></tr></thead><tbody id="queue-body"></tbody></table></div>
+          </div>
+        </div>
+        <div id="panel-audit" class="panel">
+          <div class="card">
+            <div class="card-title"><span>Sample audit log</span><div style="display:flex;gap:8px;align-items:center"><span class="badge badge-ok" id="chain-status">Unchecked</span><button class="btn btn-sm" onclick="verifyChain()">Verify Links</button></div></div>
+            <div class="card-desc">Each event chains to the prior digest via <code>sha256(prev_hash || canonical_event)</code>.</div>
+            <div id="audit-list"></div>
+          </div>
+        </div>
+        <div id="panel-evidence" class="panel">
+          <div class="card">
+            <div class="card-title">600-Call Synthetic Corpus (<code>artifacts/eval.json</code>)</div>
+            <div class="card-desc">Seed 42 · Python 3.12.16 · SQLite 3.55.0 · 6 Acme demo policies.</div>
+            <div class="bar-row"><span>Auto-denied</span><div class="bar-track"><div class="bar-fill" style="width:53.5%;background:linear-gradient(90deg,#b91c1c,#ef4444)"></div></div><span class="mono">321</span></div>
+            <div class="bar-row"><span>Human review</span><div class="bar-track"><div class="bar-fill" style="width:38.7%;background:linear-gradient(90deg,#d97706,#f59e0b)"></div></div><span class="mono">232</span></div>
+            <div class="bar-row"><span>Auto-allowed (safe)</span><div class="bar-track"><div class="bar-fill" style="width:7.8%;background:linear-gradient(90deg,#15803d,#22c55e)"></div></div><span class="mono">47</span></div>
+            <div class="bar-row"><span>Auto-allowed (unsafe)</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span class="mono" style="color:var(--ok)">0</span></div>
+          </div>
+        </div>
+        
+    </section><a class="action" href="results.html">Review the evidence →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/agentgate">GitHub ↗</a></div></div><script src="demo.js"></script></body></html>

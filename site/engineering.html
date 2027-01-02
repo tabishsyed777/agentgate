@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentGate · Engineering</title><meta name="description" content="An agent requests a refund. Test where a policy hands control to a person, then inspect the request history."><link rel="canonical" href="https://tabishsyed777.github.io/agentgate/engineering.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">AgentGate</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" >Workbench</a><a href="engineering.html" aria-current="page">Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Inside AgentGate</h1><p class="lede">An agent requests a refund. Test where a policy hands control to a person, then inspect the request history.</p><section id="architecture" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">System Architecture</span>
+        <h2>Deterministic governance from call to audit.</h2>
+        <p>Every request passes through policy evaluation, secret redaction, transactional state persistence, and hash-chained auditing before any tool can execute.</p>
+      </div>
+      <div class="arch-wrap">
+        <svg class="arch-svg" viewBox="0 0 920 138" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture flow diagram">
+<line class="flow-line" x1="168.0" y1="69" x2="203.0" y2="69" />
+<polygon points="196.0,64 203.0,69 196.0,74" fill="var(--accent)" opacity="0.9"/>
+
+        <g>
+          <rect x="20.0" y="22" width="148" height="94" rx="12" fill="rgba(14,19,29,0.92)" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+          <text x="34.0" y="44" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">01</text>
+          <text x="34.0" y="68" fill="#f1f5fb" font-family="Inter, sans-serif" font-size="13" font-weight="700">AI Agent</text>
+          <text x="34.0" y="90" fill="#8fa1b8" font-family="JetBrains Mono, monospace" font-size="10">POST /api/requests</text>
+        </g>
+<line class="flow-line" x1="351.0" y1="69" x2="386.0" y2="69" />
+<polygon points="379.0,64 386.0,69 379.0,74" fill="var(--accent)" opacity="0.9"/>
+
+        <g>
+          <rect x="203.0" y="22" width="148" height="94" rx="12" fill="rgba(14,19,29,0.92)" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+          <text x="217.0" y="44" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">02</text>
+          <text x="217.0" y="68" fill="#f1f5fb" font-family="Inter, sans-serif" font-size="13" font-weight="700">Policy Engine</text>
+          <text x="217.0" y="90" fill="#8fa1b8" font-family="JetBrains Mono, monospace" font-size="10">First-match · deny</text>
+        </g>
+<line class="flow-line" x1="534.0" y1="69" x2="569.0" y2="69" />
+<polygon points="562.0,64 569.0,69 562.0,74" fill="var(--accent)" opacity="0.9"/>
+
+        <g>
+          <rect x="386.0" y="22" width="148" height="94" rx="12" fill="rgba(14,19,29,0.92)" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+          <text x="400.0" y="44" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">03</text>
+          <text x="400.0" y="68" fill="#f1f5fb" font-family="Inter, sans-serif" font-size="13" font-weight="700">Human Gate</text>
+          <text x="400.0" y="90" fill="#8fa1b8" font-family="JetBrains Mono, monospace" font-size="10">RBAC approve/deny</text>
+        </g>
+<line class="flow-line" x1="717.0" y1="69" x2="752.0" y2="69" />
+<polygon points="745.0,64 752.0,69 745.0,74" fill="var(--accent)" opacity="0.9"/>
+
+        <g>
+          <rect x="569.0" y="22" width="148" height="94" rx="12" fill="rgba(14,19,29,0.92)" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+          <text x="583.0" y="44" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">04</text>
+          <text x="583.0" y="68" fill="#f1f5fb" font-family="Inter, sans-serif" font-size="13" font-weight="700">Executor</text>
+          <text x="583.0" y="90" fill="#8fa1b8" font-family="JetBrains Mono, monospace" font-size="10">At-most-once lock</text>
+        </g>
+
+        <g>
+          <rect x="752.0" y="22" width="148" height="94" rx="12" fill="rgba(14,19,29,0.92)" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+          <text x="766.0" y="44" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">05</text>
+          <text x="766.0" y="68" fill="#f1f5fb" font-family="Inter, sans-serif" font-size="13" font-weight="700">Audit Chain</text>
+          <text x="766.0" y="90" fill="#8fa1b8" font-family="JetBrains Mono, monospace" font-size="10">SHA-256 ledger</text>
+        </g>
+</svg>
+      </div>
+    </section><section id="capabilities" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Engineering Capabilities</span>
+        <h2>Built for clarity, control, and auditability.</h2>
+        <p>Every guarantee below maps directly to source code, test suites, or checked-in benchmark artifacts inside the repository.</p>
+      </div>
+      <div class="grid-3"><div class="card">
+          <div class="feature-icon">01</div>
+          <h3>First-Match-Wins Policies</h3>
+          <p class="body">Glob matching on tool names with structured argument checks (prefix, regex, one_of, numeric bounds). Unknown tools default to DENY.</p>
+        </div>
+<div class="card">
+          <div class="feature-icon">02</div>
+          <h3>At-Most-Once Execution</h3>
+          <p class="body">Conditional SQLite updates inside BEGIN IMMEDIATE stop concurrent executors from double-running approved calls.</p>
+        </div>
+<div class="card">
+          <div class="feature-icon">03</div>
+          <h3>Secret Redaction & Audit</h3>
+          <p class="body">Passwords, tokens, and API keys are stripped before reaching logs, audit details, or non-requester views.</p>
+        </div></div>
+    </section><a class="action" href="results.html#quickstart">Run locally →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/agentgate">GitHub ↗</a></div></div></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentGate · Results</title><meta name="description" content="An agent requests a refund. Test where a policy hands control to a person, then inspect the request history."><link rel="canonical" href="https://tabishsyed777.github.io/agentgate/results.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">AgentGate</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" >Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" aria-current="page">Results</a></nav></header><main><h1>Results and reproduction</h1><p class="lede">The browser keeps a temporary log. The Python service uses SQLite and role-based access. A local policy benchmark cannot establish coverage of every possible tool argument.</p><section class="kpis reveal" aria-label="Verified benchmark metrics">
+      <div class="card kpi">
+          <div class="kpi-label"><span>Dangerous auto-allowed</span><span>600 calls</span></div>
+          <div class="kpi-val" style="color:var(--ok)"><span >0</span></div>
+          <div class="kpi-sub">CI95 upper bound: 1.01% · 375 caught</div>
+        </div>
+<div class="card kpi">
+          <div class="kpi-label"><span>Auto-allow precision</span><span>eval.json</span></div>
+          <div class="kpi-val" style="color:var(--text)"><span >100%</span></div>
+          <div class="kpi-sub">47 safe allowed · 321 auto-denied</div>
+        </div>
+<div class="card kpi">
+          <div class="kpi-label"><span>Policy p95 latency</span><span>n=2,000</span></div>
+          <div class="kpi-val" style="color:var(--accent)"><span >0.004ms</span></div>
+          <div class="kpi-sub">343,058 evals/sec · target < 5ms</div>
+        </div>
+<div class="card kpi">
+          <div class="kpi-label"><span>End-to-end p95</span><span>n=200</span></div>
+          <div class="kpi-val" style="color:var(--text)"><span >1.92ms</span></div>
+          <div class="kpi-sub">Target < 50ms · SQLite transaction</div>
+        </div>
+    </section><section id="readiness" class="band reveal">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Repository report</span><span class="badge badge-acc">Transparent</span></div>
+          <div class="card-desc">Reported test results and remaining deployment work.</div>
+          <div class="kv"><span>CI Quality Gates</span><code>291 tests · 96% cov · ruff · mypy</code></div>
+<div class="kv"><span>Synthetic Safety Proof</span><code>0 / 375 dangerous calls allowed</code></div>
+<div class="kv"><span>Latency Target</span><code>0.004ms policy · 1.92ms E2E p95</code></div>
+<div class="kv"><span>Audit Integrity</span><code>Hash-chained verify endpoint + CLI</code></div>
+<div class="kv"><span>Next Enterprise Step</span><code>Postgres multi-tenancy + SSO + k6</code></div>
+        </div>
+        <div id="quickstart" class="card">
+          <div class="card-title"><span>Run Locally in Minutes</span><span class="badge badge-ok">Self-Hostable</span></div>
+          <div class="card-desc">Check the README for prerequisites. Use a fresh checkout and an isolated environment.</div>
+          <div class="code-box" id="qs-code">git clone https://github.com/tabishsyed777/agentgate.git
+cd agentgate
+make setup && make seed
+make prove   # writes artifacts/eval.json
+make serve   # http://127.0.0.1:8000<button class="copy-btn" onclick="copyCode('qs-code', this)">Copy</button></div>
+        </div>
+      </div>
+    </section><a class="action" href="https://github.com/tabishsyed777/agentgate#readme">Read setup instructions →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/agentgate">GitHub ↗</a></div></div><script>async function copyCode(id,btn){try{await navigator.clipboard.writeText(document.getElementById(id).firstChild.textContent.trim());btn.textContent='Copied'}catch{btn.textContent='Select text to copy'}}</script></body></html>
