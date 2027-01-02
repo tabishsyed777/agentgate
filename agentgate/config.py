@@ -97,6 +97,15 @@ class Config:
         )
         if cfg.executor_kind not in {"fake", "http"}:
             raise ValueError(f"unknown executor kind: {cfg.executor_kind}")
+        mode = _env_str("ENV", "development").strip().lower()
+        if mode not in {"development", "test", "production"}:
+            raise ValueError("Invalid AGENTGATE_ENV")
+        if mode == "production":
+            secret = os.environ.get("AGENTGATE_SECRET", "")
+            if len(secret.strip()) < 32 or not cfg.security.cookie_secure:
+                raise ValueError("Production requires a long environment secret and secure cookies")
+            if cfg.security.session_ttl_seconds <= 0 or cfg.rate_limit_per_minute <= 0:
+                raise ValueError("Production requires positive session TTL and rate limit")
         return cfg
 
     def with_security(self, **changes: Any) -> Config:
