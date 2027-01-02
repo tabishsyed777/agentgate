@@ -1,5 +1,4 @@
 import pytest
-
 from agentgate.config import Config
 
 
